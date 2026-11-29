@@ -62,6 +62,20 @@ Then edit `android/app/src/main/AndroidManifest.xml` **before building**:
 
 If `flutter create` adds `test/widget_test.dart` (a sample test mentioning `MyApp`), delete that file.
 
+Then apply the app icon (copy the approved icon files over the default Flutter icons):
+
+    # macOS / Linux
+    cp -R branding/android/res/. android/app/src/main/res/
+    rm -f ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json
+    cp branding/ios/AppIcon.appiconset/* ios/Runner/Assets.xcassets/AppIcon.appiconset/
+
+    # Windows PowerShell
+    Copy-Item -Recurse -Force branding\android\res\* android\app\src\main\res\
+    Remove-Item ios\Runner\Assets.xcassets\AppIcon.appiconset\* -ErrorAction SilentlyContinue
+    Copy-Item branding\ios\AppIcon.appiconset\* ios\Runner\Assets.xcassets\AppIcon.appiconset\
+
+`AndroidManifest.xml` must contain `android:icon="@mipmap/ic_launcher"` (the Flutter template already does).
+
 ## 4. Open it in Android Studio
 
 1. Complete step 3 or 3b first, so the `android/` folder exists.
@@ -88,6 +102,23 @@ release keystore and keep it safe:
 https://docs.flutter.dev/deployment/android#signing-the-app
 
 iOS needs a Mac with Xcode: `flutter build ios`.
+
+## App icon
+
+The launcher icon is the approved WAJAD COST artwork, `assets/icon/wajad_cost_icon_source.jpg`
+(kept unchanged). `branding/make_icons.py` only resizes it; the one change is that the black
+background outside its rounded corners is made transparent for the Android icons.
+
+- **Android, before Android 8:** the full artwork (`mipmap-*/ic_launcher.png`).
+- **Android 8 and later (adaptive):** `ic_launcher_foreground.png` holds the whole logo scaled into the
+  launcher's safe area so no text is cropped, over the solid brown `ic_launcher_background` colour.
+  Circle-shaped launchers trim the outer corners of the gold frame; all text and graphics stay visible.
+- **iOS:** the original image with no transparency, in every required size (`AppIcon.appiconset`).
+- `branding/play_store_icon_512.png` is ready for a Play Store listing.
+
+`setup_and_build.sh` copies these into `android/` and `ios/` after they are generated. The icon has
+been checked only as an image preview, not on a phone: after installing, confirm it on the home
+screen and in the app drawer. Android may show the old icon until the app is reinstalled.
 
 ## PDF reports and Arabic
 
@@ -116,6 +147,7 @@ English report on a real phone and check them.
 - `lib/ui` screens and widgets.
 - `test/` calculation, validation, persistence, backup, state and report tests.
 - `assets/fonts` bundled report fonts and licence.
+- `assets/icon`, `branding/` approved app icon and the generated launcher icon files.
 
 ## Key rules
 
