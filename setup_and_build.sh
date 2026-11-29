@@ -4,8 +4,11 @@
 # Run from anywhere:   ./setup_and_build.sh      (or: bash setup_and_build.sh)
 # Needs: Flutter SDK on PATH, Android SDK with licences accepted (flutter doctor --android-licenses).
 #
-# Safe to re-run. It never overwrites lib/, test/, assets/ or pubspec.yaml:
-# `flutter create` only adds missing files (it overwrites nothing without --overwrite).
+# Safe to re-run. `flutter create` is only run when android/ or ios/ is missing, and it is not
+# given --overwrite, so it should only add files. As a safety net the script copies pubspec.yaml,
+# analysis_options.yaml, .gitignore, README.md and lib/main.dart first and restores any of them that
+# changed. lib/ (other files), test/, assets/ and branding/ are never written to by this script,
+# except that it deletes test/widget_test.dart when that is Flutter's sample counter test.
 # Any failing command stops the script immediately.
 set -euo pipefail
 
@@ -63,6 +66,9 @@ if ! grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"; then
   perl -pi -e 's/android:icon="[^"]*"/android:icon="\@mipmap\/ic_launcher"/' "$MANIFEST"
 fi
 grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST" || die "$MANIFEST does not reference @mipmap/ic_launcher."
+# A colour named ic_launcher_background must be defined exactly once, or the Android build fails.
+DUP="$(grep -l 'name="ic_launcher_background"' "$ANDROID_RES"/values*/*.xml 2>/dev/null | grep -v '/values/ic_launcher_background.xml$' || true)"
+[ -z "$DUP" ] || die "ic_launcher_background is also defined in: $DUP  Remove that definition and re-run."
 for f in mipmap-xxxhdpi/ic_launcher.png mipmap-xxxhdpi/ic_launcher_foreground.png mipmap-anydpi-v26/ic_launcher.xml values/ic_launcher_background.xml; do
   [ -f "$ANDROID_RES/$f" ] || die "Icon file missing after copy: $ANDROID_RES/$f"
 done
