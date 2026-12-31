@@ -131,7 +131,7 @@ const Map<String, String> enStrings = {
   'view_in_currency': 'View in another currency',
   'rate_used': 'Rate used',
   'pricing_basis_hint':
-      'Prices are based on the cost per piece, without packaging that is switched off for pricing.',
+      'Suggested prices are built from the cost per piece without packaging that is switched off for pricing. Profit and margin are measured against the full cost per piece.',
   'selling_prices': 'Selling prices',
   'tier_retail': 'Retail',
   'tier_business': 'Restaurant / Business',

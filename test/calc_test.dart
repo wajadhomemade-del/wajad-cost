@@ -449,4 +449,69 @@ void main() {
       expect(z.markupPercent, 0);
     });
   });
+
+  group('Profit is measured against the real cost', () {
+    // Real cost per piece 3.625; 0.5 of it is packaging switched off for pricing,
+    // so the price is built from 3.125.
+    const tier = PriceTier(
+        key: 'retail', method: PriceMethod.margin, percent: 40);
+
+    test('price uses the pricing cost, profit uses the real cost', () {
+      final r = PricingEngine.price(
+          tier: tier, unitCost: 3.625, priceBaseCost: 3.125, finalYield: 40);
+      expect(r.suggestedPrice, closeTo(3.125 / 0.6, 1e-9)); // 5.2083
+      expect(r.unitCost, 3.625);
+      expect(r.grossProfit, closeTo(3.125 / 0.6 - 3.625, 1e-9)); // 1.5833
+      // price - cost shown together must agree with the profit shown
+      expect(r.sellingPrice - r.unitCost, closeTo(r.grossProfit, 1e-12));
+      expect(r.marginPercent, closeTo((3.125 / 0.6 - 3.625) / (3.125 / 0.6) * 100, 1e-9));
+      expect(r.batchProfit, closeTo(r.grossProfit * 40, 1e-9));
+    });
+
+    test('without a separate pricing cost nothing changes', () {
+      final a = PricingEngine.price(tier: tier, unitCost: 10, finalYield: 1);
+      final b = PricingEngine.price(
+          tier: tier, unitCost: 10, priceBaseCost: 10, finalYield: 1);
+      expect(a.sellingPrice, b.sellingPrice);
+      expect(a.grossProfit, b.grossProfit);
+    });
+
+    test('end to end with excluded packaging', () {
+      final ings = _map([_ing(1, 'Base', 1, AppUnit.piece, 100)]);
+      final p = Product(
+        name: 'Yogurt',
+        expectedYield: 40,
+        piecesPerPackage: 4,
+        lines: const [RecipeLine(ingredientId: 1, quantity: 1, unit: AppUnit.piece)],
+        packaging: const [
+          PackagingItem(
+              name: 'Bag',
+              customUnitCost: 2,
+              quantity: 1,
+              basis: PackBasis.perPackage),
+          PackagingItem(
+              name: 'Label',
+              customUnitCost: 0.5,
+              quantity: 1,
+              basis: PackBasis.perPiece,
+              includeInPrice: false),
+          PackagingItem(
+              name: 'Box',
+              customUnitCost: 5,
+              quantity: 1,
+              basis: PackBasis.perBatch),
+        ],
+      );
+      final c = _calc(p, ings);
+      final t = PricingEngine.price(
+          tier: tier,
+          unitCost: c.costPerPiece,
+          priceBaseCost: c.pricingCostPerPiece,
+          finalYield: c.finalYield);
+      expect(c.costPerPiece, closeTo(145 / 40, 1e-12));
+      expect(c.pricingCostPerPiece, closeTo(125 / 40, 1e-12));
+      expect(t.sellingPrice, closeTo(125 / 40 / 0.6, 1e-9));
+      expect(t.batchProfit, closeTo(t.sellingPrice * 40 - 145, 1e-9));
+    });
+  });
 }

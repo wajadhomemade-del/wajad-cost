@@ -258,12 +258,19 @@ class PricingEngine {
   /// Markup:  price = cost * (1 + markup)
   /// Then the fixed profit per unit is added, then the customer discount is
   /// taken off. A manual price replaces the suggestion entirely.
+  ///
+  /// [unitCost] is the REAL cost of one piece and is what profit, margin and
+  /// markup are measured against. [priceBaseCost] is the cost the suggested
+  /// price is built from; it differs only when some packaging is switched off
+  /// for pricing. When omitted it equals [unitCost].
   static TierResult price({
     required PriceTier tier,
     required double unitCost,
     required double finalYield,
+    double? priceBaseCost,
   }) {
-    if (!(unitCost >= 0)) throw const AppException('err_negative');
+    final basis = priceBaseCost ?? unitCost;
+    if (!(unitCost >= 0) || !(basis >= 0)) throw const AppException('err_negative');
     if (!(finalYield > 0)) throw const AppException('err_yield_positive');
     if (!(tier.percent >= 0)) throw const AppException('err_negative');
     if (tier.method == PriceMethod.margin && tier.percent >= 100) {
@@ -280,8 +287,8 @@ class PricingEngine {
     }
 
     final base = tier.method == PriceMethod.margin
-        ? unitCost / (1 - tier.percent / 100)
-        : unitCost * (1 + tier.percent / 100);
+        ? basis / (1 - tier.percent / 100)
+        : basis * (1 + tier.percent / 100);
     final list = base + tier.fixedProfit;
     final suggested = list * (1 - tier.discountPercent / 100);
     final selling = manual ?? suggested;

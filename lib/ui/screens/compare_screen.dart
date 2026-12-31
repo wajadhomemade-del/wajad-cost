@@ -105,7 +105,8 @@ class _CompareCard extends StatelessWidget {
       res = app.costFor(product);
       tr = PricingEngine.price(
         tier: product.tier(tierKey),
-        unitCost: res.pricingCostPerPiece,
+        unitCost: res.costPerPiece,
+        priceBaseCost: res.pricingCostPerPiece,
         finalYield: res.finalYield,
       );
     } on AppException catch (e) {

@@ -398,16 +398,20 @@ class ReportBuilder {
     for (final p in app.products) {
       try {
         final r = app.costFor(p);
-        final row = <String>[p.name, fmtNum(r.pricingCostPerPiece)];
+        final row = <String>[p.name, fmtNum(r.costPerPiece)];
         for (final k in priceTierKeys) {
           final tr = PricingEngine.price(
-              tier: p.tier(k), unitCost: r.pricingCostPerPiece, finalYield: r.finalYield);
+              tier: p.tier(k),
+              unitCost: r.costPerPiece,
+              priceBaseCost: r.pricingCostPerPiece,
+              finalYield: r.finalYield);
           row.add(fmtNum(tr.grossProfit));
           row.add(fmtPercent(tr.marginPercent));
         }
         final retail = PricingEngine.price(
             tier: p.tier('retail'),
-            unitCost: r.pricingCostPerPiece,
+            unitCost: r.costPerPiece,
+            priceBaseCost: r.pricingCostPerPiece,
             finalYield: r.finalYield);
         row.add(fmtNum(retail.batchProfit));
         rows.add(row);
@@ -446,7 +450,10 @@ class ReportBuilder {
         for (final k in priceTierKeys) {
           final tier = p.tier(k);
           final tr = PricingEngine.price(
-              tier: tier, unitCost: r.pricingCostPerPiece, finalYield: r.finalYield);
+              tier: tier,
+              unitCost: r.costPerPiece,
+              priceBaseCost: r.pricingCostPerPiece,
+              finalYield: r.finalYield);
           row.add(fmtNum(tr.sellingPrice) + (tr.overridden ? ' *' : ''));
           row.add(fmtQty(tier.minOrderQty));
         }

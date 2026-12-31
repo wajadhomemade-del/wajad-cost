@@ -152,7 +152,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           try {
             tierResults[k] = PricingEngine.price(
               tier: _tiers[k] ?? product!.tier(k),
-              unitCost: res.pricingCostPerPiece,
+              unitCost: res.costPerPiece,
+              priceBaseCost: res.pricingCostPerPiece,
               finalYield: res.finalYield,
             );
           } on AppException catch (e) {
